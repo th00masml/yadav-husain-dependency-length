@@ -571,6 +571,17 @@ hi_hdtb, el_gdt, la_ittb, et_edt, tr_imst, ar_padt, he_htb, eu_bdt).
 Treebanks are downloaded per corpus from the UD GitHub organization and cached
 in `data/raw/` (gitignored). No treebank text is redistributed: `results/`
 holds per-treebank aggregate statistics only, and the test fixture
+---
+
+## AI  USAGE
+
+The research questions, the choice of what to test, the decisions at each
+step and the architecture of the code are the author's; the author also wrote
+and refactored code. Claude (Anthropic) was used as a research and coding
+assistant under the author's direction: it wrote and ran analysis code,
+proposed parts of the audit design, and drafted the documentation and the
+note. The author is responsible for the content. Each pre-registration
+protocol was committed before the analysis it governs.
 `tests/fixtures/mini.conllu` is hand-constructed.
 
 Code: MIT, see `LICENSE`.
