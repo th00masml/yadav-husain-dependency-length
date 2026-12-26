@@ -67,7 +67,7 @@ The claim is cheap to test. Both measures come off the same trees, so no new ann
 \section{The comparison disagrees with itself}
 \label{sec:h2}
 
-DLM replicates as a sanity check: real orders are shorter than random projective relinearizations on both metrics in 26 of 26 treebanks, all CIs excluding zero. Japanese is strongest ($\delta_{\text{word}}=-0.971$), German weakest ($-0.412$), in line with their branching rigidity. The comparative question gets three answers depending on the statistic:
+DLM replicates as a sanity check under the uniform baseline (B1): real orders are shorter than random projective relinearizations on both metrics in 26 of 26 treebanks, all CIs excluding zero. H1 is scored on B1 only; under the stricter B2 it does not hold uniformly (in 7 of 26 treebanks both metrics give positive $\delta$ with CIs above zero), which is part of the baseline dependence documented below. Japanese is strongest ($\delta_{\text{word}}=-0.971$), German weakest ($-0.412$), in line with their branching rigidity. The comparative question gets three answers depending on the statistic:
 
 \begin{center}\small
 \begin{tabular}{lllr}
@@ -145,7 +145,7 @@ The natural test of ``word\_DL is derivative of head\_DL'' is whether word\_DL's
 
 A second defect compounded it. The model was a plain logistic regression with \texttt{n\_tokens}, \texttt{mean\_arity} and \texttt{tree\_depth} as covariates. Because the design is matched pairs, all three are constant within a pair and control nothing; the pairing does that work. The right model is a conditional logit stratified on the pair, where such covariates drop out by construction.
 
-Rescored on the conditional logit, with a nested likelihood-ratio test under FDR control and within-pair $\Delta$AUC, derivativeness is contradicted: $\beta(\text{word\_DL})$ stays significant in 50 of 52 cells once head\_DL is controlled (median $-8.74$ against $-0.17$ for head\_DL), and adding word\_DL to head\_DL improves within-pair discrimination by $\Delta\text{AUC}=+0.036$. Two caveats. Within pairs the two metrics' differences correlate at 0.95--0.98 (VIF up to 41), so individual coefficients are jointly identified but individually fragile; the AUC gain and the LR test are the interpretable quantities. And $\beta(\text{head\_DL})$ has the wrong sign in 25 of 52 cells across 18 of the 26 languages, concentrated under B1 (18/26 against 7/26 under B2), which points back to the difficulty mechanism of Section~\ref{sec:sweep} rather than to a linguistic fact.
+Rescored on the conditional logit, with a nested likelihood-ratio test under FDR control and within-pair $\Delta$AUC, derivativeness is contradicted: $\beta(\text{word\_DL})$ stays significant in 50 of 52 cells once head\_DL is controlled (median $-8.74$ against $-0.17$ for head\_DL), and adding word\_DL to head\_DL improves within-pair discrimination by $\Delta\text{AUC}=+0.036$. Two caveats. Within pairs the two metrics' differences correlate at 0.93--0.99 (VIF up to 41), so individual coefficients are jointly identified but individually fragile; the AUC gain and the LR test are the interpretable quantities. And $\beta(\text{head\_DL})$ has the wrong sign in 25 of 52 cells across 18 of the 26 languages, concentrated under B1 (18/26 against 7/26 under B2), which points back to the difficulty mechanism of Section~\ref{sec:sweep} rather than to a linguistic fact.
 
 \subsection{A tie-splitting rank measure that is not a new measure}
 
@@ -153,7 +153,7 @@ head\_DL is much coarser than word\_DL and ties with its baseline far more often
 \[
 \delta=\frac{pos-neg}{n},\qquad P(\text{adv})=\frac{neg+ties/2}{n}=\frac{1-\delta}{2}\quad\text{exactly, ties included.}
 \]
-$\delta$ already splits ties: a tie contributes to neither $pos$ nor $neg$, which is arithmetically the same as contributing half to each. Across all 52 cells $r(\Delta P(\text{adv}),\Delta\delta)=1.0$ at a ratio of exactly 0.5. The pre-registered design bought one contrast, not two. What it delivered was a rank-versus-magnitude contrast, which is the one that carried the result in Section~\ref{sec:sweep}. Pre-registering a statistic does not make it independent of the one it is meant to check; that has to be verified algebraically first.
+$\delta$ already splits ties: a tie contributes to neither $pos$ nor $neg$, which is arithmetically the same as contributing half to each. In every cell $P(\text{adv})$ equals $(1-\delta)/2$ exactly (maximum deviation $10^{-16}$), so the pre-registered contrast is a rescaling of the $\delta$ contrast rather than an independent one; for the absolute-value contrast of Section~\ref{sec:h2} the two correlate at $r=0.97$. The pre-registered design bought one contrast, not two. What it delivered was a rank-versus-magnitude contrast, which is the one that carried the result in Section~\ref{sec:sweep}. Pre-registering a statistic does not make it independent of the one it is meant to check; that has to be verified algebraically first.
 
 \section{What this means for DLM work}
 
@@ -167,6 +167,10 @@ The narrow finding: the comparative claim of \citet{yadav2022reappraisal} holds 
 \section{Limitations}
 
 \textbf{Typological coverage.} 15 of 26 treebanks are Indo-European and six of the nine families have one treebank. Section~\ref{sec:family} shows that no family drives the trend; it cannot show that the trend holds for families we did not sample. \textbf{Conditioned on projectivity.} Non-projective sentences (2.5\% of English, 12.3\% of Czech) are excluded, and non-projectivity is plausibly where the two metrics diverge most. \textbf{$\lambda$ interpolates towards the attested order}, not towards a principled notion of a harder baseline. It shows that difficulty drives the divergence; it does not say which difficulty a study should use. \textbf{Annotation conventions are load-bearing.} UD's choices of function-word headedness determine what counts as an intervening head, the exact quantity under test \citep[cf.][]{gerdes2026grammar}. Per-treebank reporting limits but does not remove this, and a replication on SUD-style annotation is the obvious next check. \textbf{Collinearity limits H3.} At VIF up to 41, a null LR result would be hard to tell from lack of power. \textbf{Correlational, not causal.} UD is observational; the findings concern what distinguishes attested orders from random ones, not what speakers do.
+
+\section*{Use of AI tools}
+
+An AI assistant (Claude, Anthropic) wrote and ran analysis code, proposed parts of the audit design and drafted documentation and an early version of this note, under the author's direction. All design decisions, verification and conclusions are the author's, who takes full responsibility for the content. This disclosure mirrors the AI usage statement in the repository README.
 
 \section*{Reproducibility}
 
