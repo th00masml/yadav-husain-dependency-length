@@ -14,7 +14,7 @@ of an H2-style comparison is controlled by how hard the baseline is**: rank and
 magnitude effect measures disagree in 26/26 treebanks against the weak B1
 baseline and in 6/26 against the strong B2 one. A λ-sweep over baselines of
 tunable difficulty reproduces the entire effect by varying difficulty alone
-(divergence rises on 9/9 steps in all 26 treebanks, corr = −0.96), so the
+(averaged over the 26 treebanks, divergence rises on 9/9 steps, corr = −0.96), so the
 mechanism is demonstrated rather than inferred. Two of the three H2 statistics also turned
 out to be algebraically the same measure, and one of the sweep's own
 predictions was mis-specified. All of that is recorded in place rather than
@@ -33,8 +33,8 @@ statistics that produced their own results, including one of our own
 mis-specified predictions. Its tables are generated from committed results by
 `paper/make_tables.py`; Figure 1 by `plot_sweep.py`.
 
-**Not submitted yet.** Every number in it is checked against the committed
-results. The earlier Markdown draft (`paper/dlm_baseline_difficulty.md`) is
+**Submitted to arXiv in November 2026, in moderation.** The tables are generated
+from the committed results. The earlier Markdown draft (`paper/dlm_baseline_difficulty.md`) is
 superseded and was removed; it is in the git history.
 
 ---
@@ -233,8 +233,11 @@ exceeds δ(head) in all 26 treebanks — the rank comparison behind H2.
 | Statistic | Kind | Verdict | Cells |
 |-----------|------|---------|-------|
 | Δ\|δ\| (primary) | rank | **CONTRADICTED** | 12/52 |
-| ΔP(advantage) (co-primary) | rank — *identical to δ* | EQUIVOCAL | 17/52 |
+| ΔP(advantage) (co-primary) | rank — *δ rescaled, sign kept* | EQUIVOCAL | 17/52 |
 | Δ median rel. reduction (co-primary) | magnitude | **SUPPORTED** | 44/52 |
+
+The two rank rows count different cells only because the primary compares
+absolute values, |δ|, and δ turns positive in some treebanks under B2.
 
 Under the **B1 uniform** baseline the split is total: the magnitude measure
 favours head_DL in 26/26 treebanks, the rank measures favour word_DL in 26/26.
@@ -296,7 +299,7 @@ cells under B1 against 7/26 under B2), which points at the same ceiling
 mechanism rather than at a linguistic fact about those languages.
 
 **Read ΔAUC and the LR test, not the individual βs.** Within-pair, the two
-metrics' differences correlate 0.95–0.98 (VIF up to 41). The coefficients are
+metrics' differences correlate 0.93–0.99 (VIF up to 41). The coefficients are
 jointly identified but individually fragile.
 
 ---
@@ -327,23 +330,24 @@ Sweeping λ over 10 values on **all 26 analyzed treebanks**:
 | 0.8 | 0.714 | −0.025 | +0.041 | 0.066 |
 | 0.9 | 0.664 | −0.002 | +0.013 | 0.015 |
 
-**The divergence rises on 9 of 9 steps as the baseline gets easier**, with
-corr(λ, divergence) = −0.96. The B1-vs-B2 contrast was not a quirk of B2's
+**The mean divergence over the 26 treebanks rises on 9 of 9 steps as the
+baseline gets easier**, with corr(λ, divergence) = −0.96. Within single
+treebanks it rises on all 9 steps in 16 of 26, and on 7 or 8 in the other 10. The B1-vs-B2 contrast was not a quirk of B2's
 construction: difficulty alone reproduces the whole effect.
 
-There are no exceptions across the sample:
+The direction of the trend has no exceptions across the sample:
 
 | | holds in |
 |---|---|
 | corr(λ, rank separation) > 0 | **26/26** (median +0.96, range +0.49 to +1.00) |
 | corr(λ, magnitude separation) < 0 | **26/26** (median −0.94, range −0.84 to −0.99) |
-| divergence monotone in λ (corr < −0.8) | **26/26** |
+| corr(λ, divergence) < −0.8 | **26/26** |
 
 Two of the three stated predictions survived, and the third was mis-specified
 in a way worth recording.
 
-**What held.** Rank separation moves monotonically toward zero as the baseline
-hardens, in every treebank. Magnitude separation moves the opposite way.
+**What held.** Rank separation moves toward zero as the baseline hardens, in
+every treebank. Magnitude separation moves the opposite way.
 Within a treebank, rank separation tracks the ceiling coordinate at corr =
 **−0.90**: the closer the best metric gets to P(advantage) = 1, the less the
 rank statistic can distinguish the two metrics.
@@ -360,7 +364,7 @@ the failed original test and the corrected one.
 
 **What this licenses, and what it does not.** The mechanism is now
 demonstrated rather than suggested: baseline difficulty causes the divergence,
-and the effect is monotone and present in every language tested. But the
+and the trend is present in every language tested. But the
 finding is slightly different from the original "ceiling" wording. Difficulty
 does not saturate one measure and leave the other alone — it drives *both*, in
 opposite directions. A DLM result computed against a single baseline with a
@@ -401,8 +405,10 @@ a single well-defined quantity, and the two readings of it disagree
 systematically rather than noisily.
 
 Numbers in this finding are reproduced by `verify_finding1.py`, which rebuilds
-the comparison from the pipeline's own loader, linearizer and metrics. Its δ
-column matches `per_treebank.csv` to four decimals.
+the comparison for en_ewt, ja_gsd and tr_imst from the pipeline's own loader,
+linearizer and metrics. It uses 5 baseline samples per sentence, not 20, so its
+δ values (`results/finding1_recomputed.csv`) are close to those in
+`per_treebank.csv` but not equal: −0.592 against −0.638 for en_ewt.
 
 **2. H1 is scored on B1 only, and this is correct.** B2 preserves each node's
 left/right dependent counts, so on short sentences it reproduces the real word
@@ -445,7 +451,7 @@ Requires Python 3.10+. No GPU, no API keys, no network for the test suite.
 
 ```bash
 git clone <this repository>
-cd 2026-09-19__yadav-husain-dependency-length
+cd yadav-husain-dependency-length
 
 python -m venv .venv
 .venv/Scripts/activate        # Windows
@@ -457,23 +463,37 @@ pip install -r requirements.txt
 ## How to run
 
 ```bash
-# Full run: 30 configured treebanks (17 met the 5,000-sentence minimum in the
-# reported run), 20 baseline samples, 5000 bootstrap resamples. ~34 min.
-# Downloads UD v2.14 treebanks on first run (~400 MB, cached in data/raw/).
+# Full run: 29 configured treebanks (26 met the 1,500-sentence minimum in the
+# reported run), 20 baseline samples, 5000 bootstrap resamples. ~67 min.
+# Downloads the treebanks on first run (cached in data/raw/); see "Data and
+# license" for which UD version that is.
 python main.py
 
-# Fast run: 5 treebanks, 5 samples, 500 resamples. ~4.5 min on cached data.
+# Fast run: 5 treebanks, 5 samples, 500 resamples. --offline needs them cached.
 python main.py --fast --offline
 
 # Fixture run: 30 bundled sentences, no network at all. ~2 s.
+# NOTE: every run writes to results/, so this overwrites the committed full-run
+# files. Restore them with: git checkout -- results/
 python main.py --fixture --offline
 
 # Tests
-python -m pytest tests/ -q        # 64 tests
+python -m pytest tests/ -q        # 84 tests
 ```
 
 Flags: `--fast`, `--offline` (cache only, never fetch), `--fixture` (bundled
-mini corpus), `--stage`, `--seed`.
+mini corpus), `--stage {all,download,analyze}`, `--seed`, `--config`, `--verbose`.
+
+The other scripts:
+
+```bash
+python experiment_ceiling.py              # λ sweep, 5 samples, up to 4,000 sentences per treebank; needs data/raw/
+python verify_finding1.py                 # needs data/raw/
+python verify_h2_split.py                 # from committed results
+python experiment_family_sensitivity.py   # from committed results
+python plot_sweep.py                      # from committed results
+python fetch_licences.py                  # needs network
+```
 
 If UD cannot be reached and nothing is cached, the pipeline **exits non-zero
 and writes nothing** rather than producing partial results.
@@ -493,6 +513,10 @@ results/
     fig_c_h3_beta_shrinkage.png         β(word_DL) with vs. without head_DL
 ```
 
+`ceiling_sweep.csv`, `h2_split_by_baseline.csv`, `finding1_recomputed.csv`,
+`family_sensitivity.json`, `treebank_licences.csv` and `fig_d_lambda_sweep`
+come from the separate scripts above, not from `main.py`.
+
 A run below 500 sentences per treebank emits a `power_advisory` block in
 `verdict.json`. The 30-sentence fixture run reports CONTRADICTED on all three
 hypotheses — that is low power, not evidence, and the advisory exists so it is
@@ -505,14 +529,14 @@ not misread as a refutation of DLM.
   weak enough to saturate rank statistics, which manufactures the split. Any
   DLM result resting on a single baseline and a single effect measure should be
   treated as provisional for this reason.
-- **B1 is too weak to be the headline baseline.** Both metrics beat it in
-  80–88% of pairs. It remains the H1 sanity check, where that weakness is
+- **B1 is too weak to be the headline baseline.** The median treebank beats
+  it in 86% of pairs on word_DL and 78% on head_DL. It remains the H1 sanity check, where that weakness is
   harmless, but comparative claims should be read off B2.
 - **One co-primary was redundant.** P(advantage) is Cliff's δ rescaled, so the
   pre-registered design bought one contrast, not two. Pre-registering a
   statistic does not make it independent of the statistic it was meant to
   check — that has to be verified algebraically first.
-- **word_DL and head_DL are near-collinear within pairs** (r = 0.95–0.98, VIF up
+- **word_DL and head_DL are near-collinear within pairs** (r = 0.93–0.99, VIF up
   to 41). Individual H3 coefficients are unstable at this level; the LR test and
   ΔAUC are the interpretable quantities. A genuinely null LR result would be
   hard to distinguish from insufficient power to separate the two metrics.
@@ -527,8 +551,9 @@ not misread as a refutation of DLM.
   −0.908, and a mixed model with family random slopes gives −0.238 (95% CI
   −0.276 to −0.199). It cannot show the trend holds for unsampled families.
   Three configured treebanks remain
-  unanalyzed: `am_att` is test-only upstream, `ta_ttb` (400 sentences) and
-  `hu_szeged` (908) fall below the 1,500-sentence floor.
+  unanalyzed: `ta_ttb` (400 sentences), `hu_szeged` (908) and `wo_wtb` (1,187)
+  fall below the 1,500-sentence floor. `am_att` is test-only upstream and is
+  commented out in `config.yaml`.
 - **β(head_DL) carries the wrong sign in 18 of 26 languages under B1.** Whatever
   the head-count metric is measuring against a uniform baseline, it is not
   cleanly "more intervening heads is worse". This is concentrated under B1
@@ -551,9 +576,8 @@ not misread as a refutation of DLM.
 
 ## Future work
 
-1. Re-run with relative DL reduction pre-registered as a co-primary statistic
-   alongside Cliff's δ, so H2 is not decided by tie structure.
-2. Full 30-treebank run for genuine typological coverage.
+1. Re-run from treebank files pinned to a UD release tag (see "Data and license").
+2. More non-Indo-European treebanks, for genuine typological coverage.
 3. Extend to non-projective sentences with a non-projectivity-matched baseline.
 4. Sensitivity analysis over `head_count.scope` and `include_endpoints`.
 5. The Hahn & Xu (PNAS 2022) counterfactual-grammar extension. `linearize.py`
@@ -562,7 +586,16 @@ not misread as a refutation of DLM.
 
 ## Data and license
 
-Universal Dependencies v2.14 (Zeman et al. 2024, http://hdl.handle.net/11234/1-5502).
+Universal Dependencies (Zeman et al. 2024, http://hdl.handle.net/11234/1-5502).
+
+**The analysed files are not the v2.14 release.** `config.yaml` names v2.14, but
+its download template points at each treebank's `master` branch, and that is what
+the reported run used: the sentence counts in `results/treebank_manifest.csv`
+match `master` for all 29 configured treebanks. Against the `r2.14` tag the
+counts differ for 5 of them: de_gsd, ru_syntagrus, lv_lvtb, et_edt and cs_pdt
+(whose `cs_pdtc-*` files do not exist at that tag). Because `master` moves, a
+new download can give different data.
+
 Licences differ by treebank and are recorded per treebank in
 `results/treebank_licences.csv` (read from each treebank's README at tag r2.14
 by `fetch_licences.py`): 14 of the 26 analysed treebanks are CC BY or
@@ -571,9 +604,13 @@ hi_hdtb, el_gdt, la_ittb, et_edt, tr_imst, ar_padt, he_htb, eu_bdt).
 Treebanks are downloaded per corpus from the UD GitHub organization and cached
 in `data/raw/` (gitignored). No treebank text is redistributed: `results/`
 holds per-treebank aggregate statistics only, and the test fixture
+`tests/fixtures/mini.conllu` is hand-constructed.
+
+Code: MIT, see `LICENSE`.
+
 ---
 
-## AI  USAGE
+## AI usage
 
 The research questions, the choice of what to test, the decisions at each
 step and the architecture of the code are the author's; the author also wrote
@@ -582,6 +619,3 @@ assistant under the author's direction: it wrote and ran analysis code,
 proposed parts of the audit design, and drafted the documentation and the
 note. The author is responsible for the content. Each pre-registration
 protocol was committed before the analysis it governs.
-`tests/fixtures/mini.conllu` is hand-constructed.
-
-Code: MIT, see `LICENSE`.
